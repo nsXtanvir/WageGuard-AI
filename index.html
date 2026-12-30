@@ -1,1 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WageGuard AI — Payslip Check</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+    button { cursor: pointer; font-weight: 600; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 14px; margin-top: 16px; }
+    .note { font-size: 13px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>WageGuard AI</h1>
+  <p class="note">Draft verification aid only. No auto HR reports. Edit extracted fields before checking.</p>
+
+  <label>Slip photo (optional, local preview only)
+    <input id="slipPhoto" type="file" accept="image/*" />
+  </label>
+
+  <label>Basic salary (BDT)
+    <input id="basic" type="number" value="11000" />
+  </label>
+
+  <label>Expected overtime hours (worker record)
+    <input id="expectedOtHours" type="number" value="20" />
+  </label>
+
+  <label>Paid overtime hours (on slip)
+    <input id="paidOtHours" type="number" value="12" />
+  </label>
+
+  <label>Paid overtime amount (BDT)
+    <input id="paidOtAmount" type="number" value="1200" />
+  </label>
+
+  <label>Overtime multiplier (rule-versioned)
+    <input id="otMultiplier" type="number" step="0.1" value="2" />
+  </label>
+
+  <button id="checkBtn" type="button">Check Pay Gap</button>
+
+  <div id="result" class="card" hidden></div>
+
+  <script src="calculator.js"></script>
+  <script>
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const out = calculateWageGap({
+        basic: Number(document.getElementById("basic").value),
+        expectedOtHours: Number(document.getElementById("expectedOtHours").value),
+        paidOtHours: Number(document.getElementById("paidOtHours").value),
+        paidOtAmount: Number(document.getElementById("paidOtAmount").value),
+        otMultiplier: Number(document.getElementById("otMultiplier").value)
+      });
+      const box = document.getElementById("result");
+      box.hidden = false;
+      box.innerHTML =
+        "<strong>Status:</strong> " + out.status + "<br>" +
+        "<strong>Expected OT pay:</strong> " + out.expectedOtPay + " BDT<br>" +
+        "<strong>Gap:</strong> " + out.gap + " BDT<br>" +
+        "<p class='note'>" + out.message + "</p>";
+    });
+  </script>
+</body>
+</html>
 
