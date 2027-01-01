@@ -1,406 +1,322 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b32">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A52C60">
 <title>WageGuard AI</title>
-
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:#f2f6f3;color:#203129;font-family:Arial,sans-serif}
-.container{max-width:600px;margin:auto}
-header{background:#123b32;color:white;padding:25px;border-radius:17px;margin-bottom:16px}
-header h1{margin:0 0 9px;font-size:29px}
-header p{line-height:1.5;color:#e0eee8}
-.card{background:white;padding:20px;border-radius:15px;margin:14px 0;box-shadow:0 3px 15px #00000009}
-h2{font-size:19px;margin-top:0}
-label{display:block;font-weight:bold;margin:15px 0 7px}
-input,textarea{width:100%;padding:13px;border:1px solid #bdc9c1;border-radius:9px;font-size:16px;background:white;color:#203129}
-textarea{min-height:125px;resize:vertical;line-height:1.5}
-button{width:100%;padding:14px;margin-top:12px;background:#16734f;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-.secondary{background:#e8efea;color:#174b36}
-.danger{background:#fff0ee;color:#a52c24}
-.lang{display:flex;justify-content:flex-end}
-.lang button{width:auto;margin:0}
-.hint{font-size:13px;line-height:1.6;color:#66756c}
-#preview{display:none;width:100%;max-height:300px;object-fit:contain;margin-top:12px;border-radius:9px}
-#ocrStatus{margin-top:10px;font-size:14px}
-#result{display:none;background:#eef6f0;border:1px solid #bad9c2;padding:16px;border-radius:10px;line-height:1.65;overflow-wrap:anywhere}
-#result.error{background:#fff0ee;border-color:#e5aaa2}
-#historyList{padding:0;list-style:none}
-#historyList li{padding:12px 0;border-bottom:1px solid #e5ebe7;line-height:1.5}
-.history-date{font-size:12px;color:#68766e}
-.small{font-size:12px}
-footer{text-align:center;padding:20px;color:#68766e;font-size:12px;line-height:1.6}
+/* ===== Colours ===== */
+:root{color-scheme:light;--bg:#FFF0F5;--pink:#D94F87;--deep:#A52C60;--soft:#F7C6D9;--card:#fff;--text:#332432;--muted:#7a6175}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#21141f;--deep:#f59abf;--soft:#5b2e47;--card:#2f1d2b;--text:#ffeaf2;--muted:#cfb2c4}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif}
+.app{max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-weight:700;font-size:20px;color:var(--deep)}
+h1{font-size:28px;line-height:1.25}
+h2{font-size:22px;margin-bottom:8px;color:var(--deep)}
+h3{font-size:17px;margin:18px 0 6px}
+.screen{display:none}
+.screen.on{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+/* Home hero: looks like a torn payslip */
+.hero{background:#A52C60;color:#fff;padding:24px 22px 34px;border-radius:24px 24px 0 0;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
+.hero p{margin:10px 0 16px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 18px #a52c6014}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);color:var(--text);border:1px solid var(--soft);border-radius:16px;padding:16px;font:600 15px inherit;font-family:inherit;text-align:left;cursor:pointer}
+.tile b{display:block;font-size:26px}
+.btn{width:100%;border:0;border-radius:30px;padding:13px;margin-top:12px;background:#c23a73;color:#fff;font:600 16px 'Hind Siliguri',sans-serif;cursor:pointer}
+.btn.light{background:var(--soft);color:var(--text)}
+.hero .btn{background:#fff;color:#A52C60}
+.chip{border:1px solid var(--pink);background:var(--card);color:var(--deep);border-radius:20px;padding:6px 14px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--soft);border-radius:12px;background:var(--bg);color:var(--text);font:16px inherit}
+input.bad{border:2px solid #d22f45}
+.note{font-size:13.5px;color:var(--muted);margin-top:8px}
+#preview{display:none;max-width:100%;max-height:280px;margin:12px auto 0;border-radius:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--soft)}
+#result{display:none}
+.msg{font-weight:700;font-size:18px;color:var(--deep);margin-bottom:8px}
+details{border-bottom:1px solid var(--soft);padding:12px 0}
+summary{font-weight:600;cursor:pointer}
+details p{margin-top:8px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 18px #a52c6022;display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:104px;border:0;background:none;color:var(--muted);font:600 12px 'Hind Siliguri',sans-serif;border-radius:14px;padding:6px 0;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:21px}
+nav button.on{background:var(--soft);color:var(--text)}
+a{color:var(--deep);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 </style>
-
-<!-- OCR engine: runs in the browser -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-<!-- PDF generation -->
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 </head>
-
 <body>
-<main class="container">
+<div class="app">
+<header><span class="logo">WageGuard AI</span><button class="chip" id="lang">বাংলা</button></header>
 
-<div class="lang">
-<button class="secondary" id="languageBtn">বাংলা</button>
+<!-- ===== 1. HOME ===== -->
+<section class="screen on" id="home">
+  <div class="hero">
+    <p data-t="welcome"></p>
+    <h1 data-t="tag"></h1>
+    <p data-t="intro"></p>
+    <button class="btn" data-go="verify" data-t="verifyBtn"></button>
+  </div>
+  <h3 data-t="recent"></h3>
+  <div class="card" id="recent"></div>
+  <div class="grid">
+    <button class="tile" data-go="verify"><b>🧾</b><span data-t="nVerify"></span></button>
+    <button class="tile" data-go="records"><b>📂</b><span data-t="nRecords"></span></button>
+    <button class="tile" data-go="profile"><b>👩</b><span data-t="nProfile"></span></button>
+    <button class="tile" data-go="help"><b>💬</b><span data-t="nHelp"></span></button>
+  </div>
+  <p class="card note">🔒 <span data-t="demoOnly"></span></p>
+</section>
+
+<!-- ===== 2. VERIFY ===== -->
+<section class="screen" id="verify">
+  <h2 data-t="verifyTitle"></h2>
+  <div class="card">
+    <label for="photo" data-t="photo"></label>
+    <input type="file" id="photo" accept="image/*">
+    <img id="preview" alt="Payslip preview">
+    <p class="note" data-t="noOcr"></p>
+  </div>
+  <div class="card">
+    <label for="basic" data-t="basic"></label><input id="basic" inputmode="decimal">
+    <label for="hours" data-t="hours"></label><input id="hours" inputmode="decimal">
+    <label for="rate" data-t="rate"></label><input id="rate" inputmode="decimal">
+    <button class="chip" id="useRate" data-t="useRate" style="margin-top:8px"></button>
+    <p class="note" data-t="rateNote"></p>
+    <label for="paid" data-t="paid"></label><input id="paid" inputmode="decimal">
+    <button class="btn" id="check" data-t="check"></button>
+    <button class="btn light" id="demo" data-t="demo"></button>
+  </div>
+  <div class="card" id="result" role="status"></div>
+</section>
+
+<!-- ===== 3. RECORDS ===== -->
+<section class="screen" id="records">
+  <h2 data-t="nRecords"></h2>
+  <p class="note" data-t="localNote"></p>
+  <div id="list"></div>
+  <button class="btn light" id="clear" data-t="clear"></button>
+</section>
+
+<!-- ===== 4. PROFILE ===== -->
+<section class="screen" id="profile">
+  <h2 data-t="nProfile"></h2>
+  <div class="card">
+    <div style="font-size:60px;text-align:center">👩🏽‍🏭</div>
+    <label for="name" data-t="name"></label><input id="name" maxlength="30">
+    <label for="pref" data-t="pref"></label>
+    <select id="pref"><option value="0">English</option><option value="1">বাংলা</option></select>
+    <button class="btn" id="saveProfile" data-t="save"></button>
+    <p class="note" id="saved" role="status"></p>
+  </div>
+  <div class="card"><h3 data-t="privacy" style="margin-top:0"></h3><p data-t="privacyText"></p><p class="note" data-t="noAccount"></p></div>
+</section>
+
+<!-- ===== 5. HELP ===== -->
+<section class="screen" id="help">
+  <h2 data-t="nHelp"></h2>
+  <div class="card" id="faq"></div>
+  <details class="card">
+    <summary data-t="contact"></summary>
+    <p><span data-t="email"></span>: <a href="mailto:najmossakibtanvir@gmail.com">najmossakibtanvir@gmail.com</a></p>
+    <p>GitHub: <a href="https://github.com/nsXtanvir" target="_blank" rel="noopener">github.com/nsXtanvir</a></p>
+    <p>LinkedIn: <a href="https://www.linkedin.com/in/najmossakibtanvir/" target="_blank" rel="noopener">linkedin.com/in/najmossakibtanvir</a></p>
+  </details>
+</section>
 </div>
 
-<header>
-<h1>WageGuard AI</h1>
-<p data-en="Your work matters. Your pay should be clear."
-data-bn="আপনার কাজের মূল্য আছে। আপনার বেতনও পরিষ্কার হওয়া উচিত।">
-Your work matters. Your pay should be clear.
-</p>
-<p data-en="Private Bangla and English payslip verification assistance for garment workers."
-data-bn="পোশাক শ্রমিকদের জন্য বাংলা ও ইংরেজিতে ব্যক্তিগত বেতন স্লিপ যাচাইয়ের সহায়ক।">
-Private Bangla and English payslip verification assistance for garment workers.
-</p>
-</header>
+<nav>
+  <button data-go="home" class="on"><i>🏠</i><span data-t="nHome"></span></button>
+  <button data-go="verify"><i>🧾</i><span data-t="nVerify"></span></button>
+  <button data-go="records"><i>📂</i><span data-t="nRecords"></span></button>
+  <button data-go="profile"><i>👩</i><span data-t="nProfile"></span></button>
+  <button data-go="help"><i>💬</i><span data-t="nHelp"></span></button>
+</nav>
 
-<section class="card">
-<h2 data-en="1. Upload your payslip" data-bn="১. বেতন স্লিপ আপলোড করুন">1. Upload your payslip</h2>
-
-<label for="slipPhoto" data-en="Choose a payslip photo" data-bn="বেতন স্লিপের ছবি নির্বাচন করুন">Choose a payslip photo</label>
-<input id="slipPhoto" type="file" accept="image/*" capture="environment">
-
-<img id="preview" alt="Payslip preview">
-
-<button id="readBtn" type="button" data-en="Read payslip with OCR" data-bn="ছবি থেকে লেখা পড়ুন">Read payslip with OCR</button>
-
-<div id="ocrStatus" aria-live="polite"></div>
-
-<label for="ocrText" data-en="Extracted text — review and correct it" data-bn="ছবি থেকে পাওয়া লেখা — যাচাই ও সংশোধন করুন">Extracted text — review and correct it</label>
-<textarea id="ocrText" placeholder="OCR text will appear here..."></textarea>
-
-<p class="hint" data-en="OCR can make mistakes, especially with faded or handwritten slips. Check the extracted text yourself. The numbers below must still be entered and confirmed manually."
-data-bn="ছবি থেকে লেখা পড়ার সময় ভুল হতে পারে, বিশেষ করে অস্পষ্ট বা হাতে লেখা স্লিপে। পাওয়া লেখা নিজে যাচাই করুন। নিচের সংখ্যাগুলো আপনাকে নিজে লিখে নিশ্চিত করতে হবে।">
-OCR can make mistakes, especially with faded or handwritten slips. Check the extracted text yourself. The numbers below must still be entered and confirmed manually.
-</p>
-</section>
-
-<section class="card">
-<h2 data-en="2. Enter confirmed salary information" data-bn="২. যাচাই করা বেতনের তথ্য লিখুন">2. Enter confirmed salary information</h2>
-
-<label for="basic" data-en="Basic salary (BDT)" data-bn="মূল বেতন (টাকা)">Basic salary (BDT)</label>
-<input id="basic" type="number" min="0.01" step="0.01" value="11000">
-
-<label for="expectedOTHours" data-en="Overtime hours in your own records" data-bn="আপনার নিজের রেকর্ডে ওভারটাইম ঘণ্টা">Overtime hours in your own records</label>
-<input id="expectedOTHours" type="number" min="0" step="0.01" value="20">
-
-<label for="paidOTHours" data-en="Overtime hours on payslip" data-bn="বেতন স্লিপে ওভারটাইম ঘণ্টা">Overtime hours on payslip</label>
-<input id="paidOTHours" type="number" min="0" step="0.01" value="12">
-
-<label for="paidOTAmount" data-en="Overtime amount paid (BDT)" data-bn="প্রদত্ত ওভারটাইমের টাকা">Overtime amount paid (BDT)</label>
-<input id="paidOTAmount" type="number" min="0" step="0.01" value="1200">
-
-<label for="otMultiplier" data-en="Overtime multiplier (check applicable rule)" data-bn="ওভারটাইম গুণক (প্রযোজ্য নিয়ম যাচাই করুন)">Overtime multiplier (check applicable rule)</label>
-<input id="otMultiplier" type="number" min="0.01" step="0.1" value="2">
-
-<p class="hint" data-en="Demo assumption: 208 ordinary working hours per month. This is not automatically the correct legal calculation for every worker."
-data-bn="ডেমোর অনুমান: মাসে ২০৮ ঘণ্টা সাধারণ কাজ। এটি সব শ্রমিকের জন্য স্বয়ংক্রিয়ভাবে সঠিক আইনি হিসাব নয়।">
-Demo assumption: 208 ordinary working hours per month. This is not automatically the correct legal calculation for every worker.
-</p>
-
-<button id="checkBtn" data-en="Check possible pay difference" data-bn="সম্ভাব্য বেতনের পার্থক্য যাচাই করুন">Check possible pay difference</button>
-<button id="saveBtn" class="secondary" data-en="Save this check" data-bn="এই হিসাব সংরক্ষণ করুন">Save this check</button>
-<button id="pdfBtn" class="secondary" data-en="Download PDF report" data-bn="PDF রিপোর্ট ডাউনলোড করুন">Download PDF report</button>
-<button id="resetBtn" class="secondary" data-en="Reset form" data-bn="ফর্ম নতুন করে শুরু করুন">Reset form</button>
-
-<div id="result" role="status" aria-live="polite"></div>
-</section>
-
-<section class="card">
-<h2 data-en="3. Private saved history" data-bn="৩. ব্যক্তিগত সংরক্ষিত হিসাব">3. Private saved history</h2>
-<p class="hint" data-en="Saved checks stay in this browser on this device. They are not automatically backed up or synced to another phone."
-data-bn="সংরক্ষিত হিসাব এই ডিভাইসের এই ব্রাউজারেই থাকবে। অন্য ফোনে স্বয়ংক্রিয়ভাবে ব্যাকআপ বা সিঙ্ক হবে না।">
-Saved checks stay in this browser on this device. They are not automatically backed up or synced to another phone.
-</p>
-<ul id="historyList"></ul>
-<button id="clearHistoryBtn" class="danger" data-en="Delete all saved history" data-bn="সব সংরক্ষিত হিসাব মুছুন">Delete all saved history</button>
-</section>
-
-<footer data-en="WageGuard AI | A private verification aid, not legal advice. Never share a report without the worker's permission."
-data-bn="WageGuard AI | ব্যক্তিগত তথ্য যাচাইয়ের সহায়ক, আইনি পরামর্শ নয়। শ্রমিকের অনুমতি ছাড়া রিপোর্ট শেয়ার করবেন না।">
-WageGuard AI | A private verification aid, not legal advice.
-</footer>
-
-</main>
-
-<script src="calculator.js"></script>
 <script>
-let language = "en";
-let lastResult = null;
-let lastData = null;
-let history = [];
+/* ===== Text: [English, Bangla] ===== */
+const T={
+nHome:["Home","হোম"],nVerify:["Verify","যাচাই"],nRecords:["My Records","আমার রেকর্ড"],nProfile:["Profile","প্রোফাইল"],nHelp:["Help","সাহায্য"],
+hello:["Welcome","স্বাগতম"],
+welcome:["Welcome! Let’s look at your pay together.","স্বাগতম! চলুন একসাথে আপনার বেতন দেখি।"],
+contact:["Contact","যোগাযোগ"],
+email:["Email","ইমেইল"],
+tag:["Making every hour of work count.","প্রতিটি কাজের ঘণ্টার হিসাব থাকুক।"],
+intro:["Compare your own overtime hours with your payslip, privately and in simple words.","নিজের ওভারটাইম ঘণ্টার সাথে বেতন স্লিপ মিলিয়ে দেখুন, গোপনে ও সহজ ভাষায়।"],
+verifyBtn:["Verify My Payslip","আমার বেতন স্লিপ যাচাই করি"],
+recent:["Recent activity","সাম্প্রতিক কাজ"],
+demoOnly:["This is a prototype. Please use only made-up demo data.","এটি পরীক্ষামূলক অ্যাপ। শুধু কাল্পনিক (ডেমো) তথ্য ব্যবহার করুন।"],
+verifyTitle:["Verify payslip","বেতন স্লিপ যাচাই"],
+photo:["Payslip photo (preview only)","বেতন স্লিপের ছবি (শুধু দেখার জন্য)"],
+noOcr:["The app does not read the photo yet. Type the numbers below. The photo is not uploaded or saved.","অ্যাপটি এখনো ছবি থেকে লেখা পড়তে পারে না। নিচে সংখ্যাগুলো নিজে লিখুন। ছবি আপলোড বা সেভ হয় না।"],
+basic:["Monthly basic salary (৳)","মাসিক মূল বেতন (৳)"],
+hours:["Overtime hours you recorded","আপনার লিখে রাখা ওভারটাইম ঘণ্টা"],
+rate:["Overtime rate per hour (৳)","প্রতি ঘণ্টা ওভারটাইমের হার (৳)"],
+useRate:["Fill rate from basic salary","মূল বেতন থেকে হার বসান"],
+rateNote:["Common reference for monthly-paid workers: basic ÷ 208 × 2. Your case may differ, for example piece-rate work or extra allowances.","মাসিক বেতনের শ্রমিকদের প্রচলিত হিসাব: মূল বেতন ÷ ২০৮ × ২। আপনার ক্ষেত্রে ভিন্ন হতে পারে, যেমন পিস-রেট কাজ বা অতিরিক্ত ভাতা।"],
+paid:["Overtime money on payslip (৳)","বেতন স্লিপে ওভারটাইমের টাকা (৳)"],
+check:["Check My Overtime","আমার ওভারটাইম যাচাই করি"],
+demo:["Fill demo data","ডেমো তথ্য বসান"],
+expected:["Expected overtime","হিসাব অনুযায়ী ওভারটাইম"],
+shown:["Shown on payslip","স্লিপে দেখানো"],
+diff:["Difference","পার্থক্য"],
+match:["The amounts match based on the information entered.","দেওয়া তথ্য অনুযায়ী দুটি অঙ্ক মিলেছে।"],
+less:["There may be a difference. Please review the information.","পার্থক্য থাকতে পারে। তথ্যগুলো আবার দেখুন।"],
+xMatch:["This checks only overtime, not the whole payslip.","এটি শুধু ওভারটাইম যাচাই করে, পুরো বেতন স্লিপ নয়।"],
+xLess:["The payslip shows less than your calculation. Check your hours, rate and attendance record.","আপনার হিসাবের চেয়ে স্লিপে কম দেখাচ্ছে। ঘণ্টা, হার ও হাজিরা মিলিয়ে দেখুন।"],
+xMore:["The payslip shows more than your calculation. Check your hours and rate.","আপনার হিসাবের চেয়ে স্লিপে বেশি দেখাচ্ছে। ঘণ্টা ও হার মিলিয়ে দেখুন।"],
+invalid:["Please check your entries before drawing a conclusion.","কোনো সিদ্ধান্তের আগে আপনার দেওয়া তথ্যগুলো দেখে নিন।"],
+invalidHelp:["Fill every box with a valid number. Salary and rate must be above 0. Hours cannot be over 744.","সব ঘরে সঠিক সংখ্যা দিন। বেতন ও হার ০-এর বেশি হতে হবে। ঘণ্টা ৭৪৪-এর বেশি হবে না।"],
+legal:["Prototype calculation only. It does not establish legal compliance or prove any wrongdoing.","এটি শুধু পরীক্ষামূলক হিসাব। এতে আইন মানা হয়েছে কি না বা কোনো অন্যায় হয়েছে তা প্রমাণ হয় না।"],
+saveRec:["Save to My Records","আমার রেকর্ডে রাখি"],
+done:["Saved ✓","সেভ হয়েছে ✓"],
+fail:["Could not save on this browser.","এই ব্রাউজারে সেভ করা গেল না।"],
+localNote:["Records stay in this browser only. This is a prototype feature, not secure or backed-up storage.","রেকর্ড শুধু এই ব্রাউজারে থাকে। এটি পরীক্ষামূলক সুবিধা, সুরক্ষিত বা ব্যাকআপ করা স্টোরেজ নয়।"],
+empty:["No checks yet. Verify a demo payslip to see it here.","এখনো কোনো হিসাব নেই। একটি ডেমো স্লিপ যাচাই করলে এখানে দেখা যাবে।"],
+clear:["Delete demo records","ডেমো রেকর্ড মুছুন"],
+sure:["Tap again to delete everything","সব মুছতে আবার চাপুন"],
+name:["Name or nickname (optional)","নাম বা ডাকনাম (ঐচ্ছিক)"],
+pref:["Preferred language","পছন্দের ভাষা"],
+save:["Save settings","সেটিংস সেভ করুন"],
+privacy:["Privacy","গোপনীয়তা"],
+privacyText:["Your entries and photo are not sent to any server by this app. Do not enter ID numbers, phone numbers or factory details.","এই অ্যাপ আপনার তথ্য বা ছবি কোনো সার্ভারে পাঠায় না। পরিচয়পত্র নম্বর, ফোন নম্বর বা কারখানার তথ্য দেবেন না।"],
+noAccount:["This prototype has no real user accounts or login. Anyone using this phone can see the saved records.","এই অ্যাপে আসল অ্যাকাউন্ট বা লগইন নেই। এই ফোন ব্যবহারকারী যে কেউ সেভ করা রেকর্ড দেখতে পারে।"]
+};
+const FAQ=[
+[["What is WageGuard AI?","WageGuard AI কী?"],["A private helper for checking the overtime amount on a payslip. It never sends complaints to anyone.","বেতন স্লিপের ওভারটাইমের টাকা মিলিয়ে দেখার একটি ব্যক্তিগত সহায়ক। এটি কারও কাছে অভিযোগ পাঠায় না।"]],
+[["How do I use it?","কীভাবে ব্যবহার করব?"],["Open Verify, type the four numbers, tap Check My Overtime, then save if you wish.","যাচাই খুলুন, চারটি সংখ্যা লিখুন, যাচাই বোতাম চাপুন, চাইলে সেভ করুন।"]],
+[["What is basic salary?","মূল বেতন কী?"],["The main part of your pay, before extras such as house rent, medical or transport allowance.","বাড়ি ভাড়া, চিকিৎসা বা যাতায়াত ভাতা যোগ করার আগের মূল অংশ।"]],
+[["What is overtime?","ওভারটাইম কী?"],["Work done beyond normal working hours.","স্বাভাবিক কাজের সময়ের বাইরে করা কাজ।"]],
+[["How is overtime pay calculated?","ওভারটাইমের টাকা কীভাবে হিসাব হয়?"],["Overtime hours × rate per hour. A common reference rate in Bangladesh is basic ÷ 208 × 2. Dearness or interim allowances, if any, are also counted.","ওভারটাইম ঘণ্টা × প্রতি ঘণ্টার হার। বাংলাদেশে প্রচলিত হার: মূল বেতন ÷ ২০৮ × ২। মহার্ঘ বা অন্তর্বর্তী ভাতা থাকলে সেটিও ধরা হয়।"]],
+[["Why might the payslip differ from my calculation?","স্লিপের সাথে আমার হিসাব কেন আলাদা হতে পারে?"],["Different recorded hours, a different rate, rounding, another pay period, or a typing mistake.","ঘণ্টার রেকর্ড বা হার আলাদা, দশমিক পূর্ণ করা, অন্য মাসের হিসাব বা লেখার ভুল।"]],
+[["Why check before deciding?","সিদ্ধান্তের আগে কেন যাচাই করব?"],["A difference alone does not prove a problem. Compare attendance records and ask someone you trust.","শুধু পার্থক্য থাকলেই সমস্যা প্রমাণ হয় না। হাজিরার হিসাব মেলান এবং বিশ্বস্ত কাউকে জিজ্ঞেস করুন।"]],
+[["Privacy and safety","গোপনীয়তা ও নিরাপত্তা"],["Use demo data only. On a shared phone, delete your records after use.","শুধু ডেমো তথ্য ব্যবহার করুন। অন্যের সাথে ফোন ব্যবহার করলে কাজ শেষে রেকর্ড মুছুন।"]]
+];
 
-const $ = id => document.getElementById(id);
+/* ===== Storage ===== */
+const $=id=>document.getElementById(id);
+const all=s=>document.querySelectorAll(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let profile=load("wg_profile",{name:"",lang:0});
+let records=load("wg_records_v2",[]);
+let L=profile.lang, last=null;
+const t=k=>T[k][L];
+const money=n=>"৳"+n.toLocaleString(L?"bn-BD":"en-IN",{maximumFractionDigits:2});
 
-const words = {
-en: {
-reading:"Reading your payslip in your browser...",
-done:"Text extraction finished. Please review it.",
-failed:"Could not read this image. Try a clearer photo.",
-noFile:"Choose a payslip photo first.",
-invalid:"Please enter valid salary and overtime information.",
-possible:"Possible difference found — please verify",
-none:"No clear difference detected",
-expected:"Estimated overtime pay",
-paid:"Overtime amount paid",
-gap:"Possible pay difference",
-expectedHours:"Your recorded overtime hours",
-paidHours:"Payslip overtime hours",
-hourGap:"Hours difference",
-warning:"Your records and payslip may differ. Check your attendance and overtime records. This is not proof of wage theft.",
-noGap:"No clear difference was detected using these entered figures. This does not guarantee the whole payslip is correct.",
-disclaimer:"Illustrative estimate only. Not a legal determination.",
-saved:"Check saved on this device.",
-saveFirst:"Calculate a check before saving.",
-pdfFirst:"Calculate a check before downloading a report.",
-empty:"No saved checks yet.",
-confirmDelete:"Delete all saved checks from this device?",
-deleted:"Saved history deleted.",
-report:"WageGuard AI — Private Wage Check",
-date:"Date",
-basic:"Basic salary",
-disclaimerPDF:"Illustrative estimate only. Not legal advice or proof of a violation."
-},
-bn: {
-reading:"আপনার ব্রাউজারে বেতন স্লিপ পড়া হচ্ছে...",
-done:"লেখা পড়া শেষ। অনুগ্রহ করে যাচাই করুন।",
-failed:"ছবিটি পড়া যায়নি। আরও পরিষ্কার ছবি চেষ্টা করুন।",
-noFile:"প্রথমে বেতন স্লিপের ছবি নির্বাচন করুন।",
-invalid:"সঠিক বেতন ও ওভারটাইমের তথ্য লিখুন।",
-possible:"সম্ভাব্য পার্থক্য পাওয়া গেছে — যাচাই করুন",
-none:"স্পষ্ট কোনো পার্থক্য পাওয়া যায়নি",
-expected:"আনুমানিক ওভারটাইমের টাকা",
-paid:"প্রদত্ত ওভারটাইমের টাকা",
-gap:"সম্ভাব্য বেতনের পার্থক্য",
-expectedHours:"আপনার রেকর্ডে ওভারটাইম ঘণ্টা",
-paidHours:"বেতন স্লিপে ওভারটাইম ঘণ্টা",
-hourGap:"ঘণ্টার পার্থক্য",
-warning:"আপনার রেকর্ড ও বেতন স্লিপে পার্থক্য থাকতে পারে। হাজিরা ও ওভারটাইমের হিসাব যাচাই করুন। এটি বেতন চুরির প্রমাণ নয়।",
-noGap:"আপনার দেওয়া তথ্য দিয়ে স্পষ্ট পার্থক্য পাওয়া যায়নি। এতে সম্পূর্ণ বেতন সঠিক প্রমাণিত হয় না।",
-disclaimer:"শুধু আনুমানিক হিসাব। এটি আইনি সিদ্ধান্ত নয়।",
-saved:"এই ডিভাইসে হিসাব সংরক্ষিত হয়েছে।",
-saveFirst:"সংরক্ষণের আগে একটি হিসাব করুন।",
-pdfFirst:"রিপোর্ট ডাউনলোডের আগে একটি হিসাব করুন।",
-empty:"এখনও কোনো হিসাব সংরক্ষিত নেই।",
-confirmDelete:"এই ডিভাইস থেকে সব সংরক্ষিত হিসাব মুছে ফেলবেন?",
-deleted:"সংরক্ষিত হিসাব মুছে ফেলা হয়েছে।",
-report:"WageGuard AI — ব্যক্তিগত বেতন যাচাই",
-date:"তারিখ",
-basic:"মূল বেতন",
-disclaimerPDF:"শুধু আনুমানিক হিসাব। আইনি পরামর্শ বা আইন লঙ্ঘনের প্রমাণ নয়।"
+/* ===== Screens ===== */
+function go(id){
+  all(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+  all("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
+  scrollTo(0,0);
 }
+all("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ===== Calculator (add more wage rules here later) ===== */
+function num(id){
+  const s=$(id).value.trim().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/,/g,"");
+  return /^\d+(\.\d+)?$/.test(s)?Number(s):NaN;
+}
+function calculate(){
+  const v={basic:num("basic"),hours:num("hours"),rate:num("rate"),paid:num("paid")};
+  let ok=true;
+  for(const k in v){
+    const bad=isNaN(v[k])||((k==="basic"||k==="rate")&&v[k]<=0)||(k==="hours"&&v[k]>744);
+    $(k).classList.toggle("bad",bad);
+    if(bad)ok=false;
+  }
+  if(!ok)return{invalid:true};
+  const expected=Math.round(v.hours*v.rate*100)/100;
+  return{date:Date.now(),expected,paid:v.paid,diff:Math.round((expected-v.paid)*100)/100,saved:false};
+}
+const kind=r=>Math.abs(r.diff)<=1?"match":"less";
+const detail=r=>Math.abs(r.diff)<=1?"xMatch":r.diff>0?"xLess":"xMore";
+const rows=r=>[["expected",r.expected],["shown",r.paid],["diff",Math.abs(r.diff)]]
+  .map(([k,n])=>`<div class="row"><span>${t(k)}</span><b>${money(n)}</b></div>`).join("");
+
+function showResult(){
+  const box=$("result");
+  box.style.display=last?"block":"none";
+  if(!last)return;
+  if(last.invalid){box.innerHTML=`<p class="msg">⚠️ ${t("invalid")}</p><p>${t("invalidHelp")}</p>`;return}
+  box.innerHTML=`<p class="msg">${kind(last)==="match"?"✅":"🔎"} ${t(kind(last))}</p>${rows(last)}
+  <p style="margin-top:10px">${t(detail(last))}</p><p class="note">${t("legal")}</p>
+  <button class="btn" id="saveRec">${t(last.saved?"done":"saveRec")}</button>`;
+  $("saveRec").onclick=()=>{
+    if(last.saved)return;
+    last.saved=true;
+    const next=[last,...records].slice(0,50);
+    if(store("wg_records_v2",next)){records=next;render()}
+    else{last.saved=false;$("saveRec").textContent=t("fail")}
+  };
+}
+
+/* ===== Draw all text ===== */
+function card(r){
+  return `<div class="card"><div class="note">${new Date(r.date).toLocaleString(L?"bn-BD":"en-GB")}</div>${rows(r)}<p style="margin-top:8px"><b>${t(kind(r))}</b></p></div>`;
+}
+function render(){
+  document.documentElement.lang=L?"bn":"en";
+  all("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  if(profile.name){
+    document.querySelector(".logo").textContent=""+t("hello")+", "+profile.name;
+  }else document.querySelector(".logo").textContent="WageGuard AI";
+  $("lang").textContent=L?"English":"বাংলা";
+  $("recent").innerHTML=records.length?`<b>${t(kind(records[0]))}</b><div class="row"><span>${t("diff")}</span><b>${money(Math.abs(records[0].diff))}</b></div>`:t("empty");
+  $("list").innerHTML=records.length?records.map(card).join(""):`<div class="card">${t("empty")}</div>`;
+  $("clear").style.display=records.length?"block":"none";
+  $("faq").innerHTML=FAQ.map(([q,a])=>`<details><summary>${q[L]}</summary><p>${a[L]}</p></details>`).join("");
+  showResult();
+}
+
+/* ===== Buttons ===== */
+$("lang").onclick=()=>{L=1-L;$("pref").value=L;$("saved").textContent="";render()};
+$("check").onclick=()=>{last=calculate();showResult();$("result").scrollIntoView({behavior:"smooth"})};
+$("demo").onclick=()=>{
+  Object.entries({basic:12500,hours:30,rate:120,paid:3000}).forEach(([k,v])=>{$(k).value=v;$(k).classList.remove("bad")});
+  last=null;showResult();
+};
+$("useRate").onclick=()=>{
+  const b=num("basic");
+  $("basic").classList.toggle("bad",!(b>0));
+  if(b>0){$("rate").value=(b/208*2).toFixed(2);last=null;showResult()}
+};
+["basic","hours","rate","paid"].forEach(id=>$(id).oninput=()=>{$(id).classList.remove("bad");last=null;showResult()});
+$("photo").onchange=e=>{
+  const f=e.target.files[0], img=$("preview");
+  URL.revokeObjectURL(img.src);
+  if(f&&f.type.startsWith("image/")){img.src=URL.createObjectURL(f);img.style.display="block"}
+  else img.style.display="none";
+};
+let armed=false;
+$("clear").onclick=()=>{
+  if(!armed){
+    armed=true;$("clear").textContent=t("sure");
+    setTimeout(()=>{armed=false;$("clear").textContent=t("clear")},4000);
+    return;
+  }
+  armed=false;records=[];last=null;
+  try{localStorage.removeItem("wg_records_v2");localStorage.removeItem("wageguard_history")}catch(e){}
+  render();
+};
+$("saveProfile").onclick=()=>{
+  profile={name:$("name").value.trim(),lang:Number($("pref").value)};
+  L=profile.lang;
+  const ok=store("wg_profile",profile);
+  render();
+  $("saved").textContent=t(ok?"done":"fail");
 };
 
-function t(key){return words[language][key]}
-function fmt(n){
- return Number(n).toLocaleString(language==="bn"?"bn-BD":"en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
-}
-function setLanguage(){
- document.documentElement.lang=language;
- document.querySelectorAll("[data-en]").forEach(el=>{
-  el.textContent=el.getAttribute("data-"+language);
- });
- $("languageBtn").textContent=language==="en"?"বাংলা":"English";
- if(lastResult) showResult(lastResult);
- renderHistory();
-}
-$("languageBtn").addEventListener("click",()=>{
- language=language==="en"?"bn":"en";
- setLanguage();
-});
-
-let photoURL=null;
-$("slipPhoto").addEventListener("change",()=>{
- const file=$("slipPhoto").files[0];
- if(photoURL) URL.revokeObjectURL(photoURL);
- photoURL=null;
- if(!file){$("preview").style.display="none";return;}
- if(!file.type.startsWith("image/")){alert("Select an image.");return;}
- photoURL=URL.createObjectURL(file);
- $("preview").src=photoURL;
- $("preview").style.display="block";
- $("ocrText").value="";
-});
-
-$("readBtn").addEventListener("click",async()=>{
- const file=$("slipPhoto").files[0];
- if(!file){$("ocrStatus").textContent=t("noFile");return;}
- if(!window.Tesseract){$("ocrStatus").textContent="OCR library could not load. Check your internet connection.";return;}
- $("readBtn").disabled=true;
- $("ocrStatus").textContent=t("reading");
- try{
-  const result=await Tesseract.recognize(file,"ben+eng",{
-   logger:m=>{
-    if(m.status==="recognizing text"){
-     $("ocrStatus").textContent=Math.round(m.progress*100)+"%";
-    }
-   }
-  });
-  $("ocrText").value=result.data.text;
-  $("ocrStatus").textContent=t("done");
- }catch(e){
-  $("ocrStatus").textContent=t("failed");
- }finally{
-  $("readBtn").disabled=false;
- }
-});
-
-function getData(){
- return {
-  basic:$("basic").valueAsNumber,
-  expectedHours:$("expectedOTHours").valueAsNumber,
-  paidHours:$("paidOTHours").valueAsNumber,
-  paidAmount:$("paidOTAmount").valueAsNumber,
-  multiplier:$("otMultiplier").valueAsNumber
- };
-}
-function showResult(out){
- const box=$("result");
- box.style.display="block";
- box.classList.toggle("error",!out.valid);
- if(!out.valid){box.textContent=t("invalid");return;}
- const title=document.createElement("h3");
- title.textContent=out.gap>1||out.hourDifference>0.01?t("possible"):t("none");
- const detail=document.createElement("div");
- [
-  [t("expected"),fmt(out.expectedOTPay)+" BDT"],
-  [t("paid"),fmt(out.paidAmount)+" BDT"],
-  [t("gap"),fmt(out.gap)+" BDT"],
-  [t("expectedHours"),fmt(out.expectedHours)],
-  [t("paidHours"),fmt(out.paidHours)],
-  [t("hourGap"),fmt(out.hourDifference)]
- ].forEach(([name,value])=>{
-  const p=document.createElement("p");
-  const b=document.createElement("strong");
-  b.textContent=name+": ";
-  p.append(b,document.createTextNode(value));
-  detail.append(p);
- });
- const msg=document.createElement("p");
- msg.textContent=out.gap>1||out.hourDifference>0.01?t("warning"):t("noGap");
- const note=document.createElement("p");
- note.className="hint";
- note.textContent=t("disclaimer");
- box.replaceChildren(title,detail,msg,note);
-}
-$("checkBtn").addEventListener("click",()=>{
- lastData=getData();
- lastResult=calculateWageGap(lastData);
- showResult(lastResult);
-});
-
-function loadHistory(){
- try{
-  history=JSON.parse(localStorage.getItem("wageguard_history")||"[]");
-  if(!Array.isArray(history))history=[];
- }catch(e){history=[];}
- renderHistory();
-}
-function renderHistory(){
- const list=$("historyList");
- list.replaceChildren();
- if(!history.length){
-  const li=document.createElement("li");
-  li.textContent=t("empty");
-  list.append(li);
-  return;
- }
- history.forEach(item=>{
-  const li=document.createElement("li");
-  const date=document.createElement("div");
-  date.className="history-date";
-  date.textContent=new Date(item.date).toLocaleString();
-  const amount=document.createElement("strong");
-  amount.textContent=fmt(item.gap)+" BDT";
-  const hours=document.createElement("div");
-  hours.textContent=fmt(item.expectedHours)+" / "+fmt(item.paidHours)+" hours";
-  li.append(date,amount,hours);
-  list.append(li);
- });
-}
-$("saveBtn").addEventListener("click",()=>{
- if(!lastResult||!lastResult.valid){alert(t("saveFirst"));return;}
- const item={
-  date:new Date().toISOString(),
-  basic:lastData.basic,
-  expectedHours:lastData.expectedHours,
-  paidHours:lastData.paidHours,
-  paidAmount:lastData.paidAmount,
-  multiplier:lastData.multiplier,
-  gap:lastResult.gap
- };
- history.unshift(item);
- history=history.slice(0,50);
- try{
-  localStorage.setItem("wageguard_history",JSON.stringify(history));
-  renderHistory();
-  alert(t("saved"));
- }catch(e){
-  history.shift();
-  alert("Could not save. Device storage may be full or unavailable.");
- }
-});
-$("clearHistoryBtn").addEventListener("click",()=>{
- if(confirm(t("confirmDelete"))){
-  history=[];
-  localStorage.removeItem("wageguard_history");
-  renderHistory();
-  alert(t("deleted"));
- }
-});
-
-$("pdfBtn").addEventListener("click",()=>{
- if(!lastResult||!lastResult.valid){alert(t("pdfFirst"));return;}
- if(!window.jspdf){alert("PDF library could not load. Check your internet connection.");return;}
- const {jsPDF}=window.jspdf;
- const doc=new jsPDF();
- const d=lastData;
- const r=lastResult;
- let y=20;
- doc.setFontSize(18);
- doc.text("WageGuard AI",15,y);y+=10;
- doc.setFontSize(12);
- doc.text(t("report"),15,y);y+=10;
- doc.text(t("date")+": "+new Date().toLocaleString(),15,y);y+=12;
- const lines=[
-  t("basic")+": "+fmt(d.basic)+" BDT",
-  t("expected")+": "+fmt(r.expectedOTPay)+" BDT",
-  t("paid")+": "+fmt(r.paidAmount)+" BDT",
-  t("gap")+": "+fmt(r.gap)+" BDT",
-  t("expectedHours")+": "+fmt(r.expectedHours),
-  t("paidHours")+": "+fmt(r.paidHours),
-  t("hourGap")+": "+fmt(r.hourDifference)
- ];
- lines.forEach(line=>{doc.text(line,15,y);y+=9;});
- y+=8;
- doc.setFontSize(9);
- const disclaimer=doc.splitTextToSize(t("disclaimerPDF"),175);
- doc.text(disclaimer,15,y);
- doc.save("WageGuard-Report.pdf");
-});
-
-$("resetBtn").addEventListener("click",()=>{
- $("basic").value=11000;
- $("expectedOTHours").value=20;
- $("paidOTHours").value=12;
- $("paidOTAmount").value=1200;
- $("otMultiplier").value=2;
- $("ocrText").value="";
- $("result").style.display="none";
- lastResult=null;
- lastData=null;
-});
-
-loadHistory();
+$("name").value=profile.name;
+$("pref").value=L;
+render();
 </script>
 </body>
 </html>
